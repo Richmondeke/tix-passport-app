@@ -1,0 +1,5 @@
+import assert from 'node:assert'; import { where, ours } from './rules.mjs';
+const H = 'https://tixpassport.com/e/zttw-fest', K = 'https://checkout.korapay.com/abc';
+for (const [u, from, top, want] of [[H, '', true, 'stay'], [K, H, true, 'stay'], ['https://acs.somebank.com/3ds', K, true, 'stay'], ['https://acs.other.com/2', 'https://acs.somebank.com/3ds', true, 'stay'], ['https://tixpassport.com/order/1', 'https://acs.somebank.com', true, 'stay'],
+  ['https://wa.me/?text=hi', H, true, 'out'], ['https://tixpassport.com.evil.io/', H, true, 'out'], ['https://tixpassport.com@evil.io/', H, true, 'out'], ['http://tixpassport.com/', H, true, 'block'], ['mailto:info@tixpassport.com', H, true, 'out'], ['javascript:alert(1)', H, true, 'block'], ['intent://x', H, true, 'block'], ['file:///etc/passwd', H, true, 'block'], ['https://frame.example/', H, false, 'stay'], ['about:srcdoc', H, false, 'stay']]) assert.equal(where(u, from, top), want, `${u} from ${from}`);
+assert(ours('https://www.tixpassport.com/x')); assert(!ours('https://nottixpassport.com')); assert(!ours('https://evil.io/#https://tixpassport.com/')); console.log('ok rules');
